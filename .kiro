@@ -1,0 +1,568 @@
+# Skill Swap Platform - Kiro Development Guide
+
+## Project Overview
+
+This is a comprehensive Skill Swap Platform that enables users to exchange skills without monetary transactions. The platform is built with a modern tech stack and follows best practices for scalability, security, and maintainability.
+
+---
+
+## Quick Start Commands
+
+### Initial Setup
+```bash
+# Backend setup
+cd backend
+npm install
+cp .env.example .env
+# Edit .env with your database credentials
+npx prisma generate
+npx prisma migrate dev
+npm run dev
+
+# Frontend setup (new terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+### Development Commands
+```bash
+# Backend
+npm run dev          # Start development server
+npm run build        # Build for production
+npm start            # Start production server
+npx prisma studio    # Open database GUI
+npx prisma migrate dev --name <name>  # Create new migration
+
+# Frontend
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run preview      # Preview production build
+```
+
+---
+
+## Project Structure
+
+```
+skill-swap-platform/
+├── backend/                 # Node.js + Express backend
+│   ├── src/
+│   │   ├── routes/         # API route handlers
+│   │   ├── middleware/     # Express middleware
+│   │   ├── utils/          # Utility functions
+│   │   ├── socket/         # WebSocket handlers
+│   │   └── server.ts       # Main server file
+│   ├── prisma/
+│   │   └── schema.prisma   # Database schema
+│   └── uploads/            # File uploads directory
+│
+├── frontend/               # React + TypeScript frontend
+│   ├── src/
+│   │   ├── components/     # React components
+│   │   ├── pages/          # Page components
+│   │   ├── store/          # State management
+│   │   ├── api/            # API client
+│   │   └── App.tsx         # Main app component
+│   └── public/             # Static assets
+│
+├── REQUIREMENTS.md         # Detailed requirements
+├── DESIGN.md              # System design document
+├── SETUP.md               # Setup instructions
+├── API.md                 # API documentation
+└── README.md              # Project overview
+```
+
+---
+
+## Architecture Overview
+
+### Tech Stack
+- **Frontend**: React 18 + TypeScript + Vite + Tailwind CSS
+- **Backend**: Node.js + Express + TypeScript
+- **Database**: PostgreSQL + Prisma ORM
+- **Real-time**: Socket.io
+- **Authentication**: JWT + bcrypt
+- **Email**: Nodemailer
+
+### Key Features
+1. User authentication with email verification
+2. Profile and skill management
+3. Smart skill matching algorithm
+4. Swap request system
+5. Real-time chat
+6. Session scheduling
+7. Rating and feedback system
+8. Admin dashboard
+
+---
+
+## Development Guidelines
+
+### Code Style
+- Use TypeScript for type safety
+- Follow ESLint rules
+- Use async/await for asynchronous operations
+- Write descriptive variable and function names
+- Add comments for complex logic
+
+### Git Workflow
+```bash
+# Create feature branch
+git checkout -b feature/feature-name
+
+# Make changes and commit
+git add .
+git commit -m "feat: add feature description"
+
+# Push and create PR
+git push origin feature/feature-name
+```
+
+### Commit Message Convention
+- `feat:` New feature
+- `fix:` Bug fix
+- `docs:` Documentation changes
+- `style:` Code style changes
+- `refactor:` Code refactoring
+- `test:` Test additions/changes
+- `chore:` Build/config changes
+
+---
+
+## Common Development Tasks
+
+### Adding a New API Endpoint
+
+1. **Create route handler** in `backend/src/routes/`:
+```typescript
+// backend/src/routes/example.ts
+import { Router } from 'express';
+import { authenticate } from '../middleware/auth.js';
+
+const router = Router();
+
+router.get('/', authenticate, async (req, res) => {
+  try {
+    // Your logic here
+    res.json({ data: 'response' });
+  } catch (error) {
+    res.status(500).json({ error: 'Error message' });
+  }
+});
+
+export default router;
+```
+
+2. **Register route** in `backend/src/server.ts`:
+```typescript
+import exampleRoutes from './routes/example.js';
+app.use('/api/example', exampleRoutes);
+```
+
+3. **Update API documentation** in `backend/API.md`
+
+### Adding a New Frontend Page
+
+1. **Create page component** in `frontend/src/pages/`:
+```typescript
+// frontend/src/pages/NewPage.tsx
+export default function NewPage() {
+  return (
+    <div className="px-4 py-6">
+      <h1 className="text-3xl font-bold">New Page</h1>
+      {/* Your content */}
+    </div>
+  );
+}
+```
+
+2. **Add route** in `frontend/src/App.tsx`:
+```typescript
+import NewPage from './pages/NewPage';
+
+<Route path="/new-page" element={<NewPage />} />
+```
+
+3. **Add navigation link** in `frontend/src/components/Layout.tsx`
+
+### Database Schema Changes
+
+1. **Update Prisma schema** in `backend/prisma/schema.prisma`:
+```prisma
+model NewModel {
+  id        String   @id @default(uuid())
+  field     String
+  createdAt DateTime @default(now())
+}
+```
+
+2. **Create migration**:
+```bash
+cd backend
+npx prisma migrate dev --name add_new_model
+```
+
+3. **Generate Prisma client**:
+```bash
+npx prisma generate
+```
+
+### Adding Real-time Features
+
+1. **Add socket event handler** in `backend/src/socket/handlers.ts`:
+```typescript
+socket.on('customEvent', async (data) => {
+  // Handle event
+  io.to(userId).emit('response', result);
+});
+```
+
+2. **Listen on frontend**:
+```typescript
+import { io } from 'socket.io-client';
+
+const socket = io('http://localhost:3000', {
+  auth: { token: authToken }
+});
+
+socket.on('response', (data) => {
+  // Handle response
+});
+```
+
+---
+
+## Testing
+
+### Manual Testing Checklist
+
+**Authentication:**
+- [ ] Register new user
+- [ ] Verify email
+- [ ] Login with credentials
+- [ ] Password reset flow
+- [ ] Logout
+
+**Profile:**
+- [ ] Create profile
+- [ ] Update profile
+- [ ] Upload profile image
+- [ ] View other user profiles
+
+**Skills:**
+- [ ] Add offered skills
+- [ ] Add wanted skills
+- [ ] Edit skills
+- [ ] Delete skills
+
+**Matching:**
+- [ ] Search for skills
+- [ ] View recommendations
+- [ ] Filter results
+
+**Requests:**
+- [ ] Send swap request
+- [ ] Receive request notification
+- [ ] Accept request
+- [ ] Reject request
+
+**Sessions:**
+- [ ] Create session
+- [ ] Update session
+- [ ] Mark as completed
+- [ ] Cancel session
+
+**Chat:**
+- [ ] Send message
+- [ ] Receive message
+- [ ] Real-time updates
+- [ ] Typing indicators
+
+**Ratings:**
+- [ ] Submit rating
+- [ ] View ratings
+- [ ] Calculate average
+
+**Admin:**
+- [ ] View all users
+- [ ] View statistics
+- [ ] Manage content
+
+### API Testing with cURL
+
+```bash
+# Register
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# Login
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password123"}'
+
+# Get profile (with token)
+curl http://localhost:3000/api/profile/me \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+**Database Connection Error:**
+```
+Error: Can't reach database server
+```
+Solution: Check PostgreSQL is running and DATABASE_URL is correct
+
+**Port Already in Use:**
+```
+Error: listen EADDRINUSE: address already in use :::3000
+```
+Solution: Kill process on port or change PORT in .env
+
+**Prisma Client Not Generated:**
+```
+Error: @prisma/client did not initialize yet
+```
+Solution: Run `npx prisma generate`
+
+**CORS Error:**
+```
+Access to XMLHttpRequest has been blocked by CORS policy
+```
+Solution: Check FRONTEND_URL in backend .env matches frontend URL
+
+**JWT Token Invalid:**
+```
+Error: Invalid token
+```
+Solution: Check JWT_SECRET is set and token is not expired
+
+### Debug Mode
+
+**Backend:**
+```bash
+# Add to .env
+NODE_ENV=development
+DEBUG=express:*
+
+# Run with logging
+npm run dev
+```
+
+**Frontend:**
+```bash
+# Open browser console
+# Check Network tab for API calls
+# Check Console for errors
+```
+
+---
+
+## Performance Optimization Tips
+
+### Backend
+- Use database indexes for frequently queried fields
+- Implement pagination for large datasets
+- Cache frequently accessed data
+- Use connection pooling
+- Optimize database queries (use Prisma query optimization)
+
+### Frontend
+- Lazy load components with React.lazy
+- Implement virtual scrolling for long lists
+- Debounce search inputs
+- Optimize images
+- Use React.memo for expensive components
+
+### Database
+```bash
+# Analyze query performance
+npx prisma studio
+
+# Check slow queries in PostgreSQL
+SELECT * FROM pg_stat_statements ORDER BY total_time DESC;
+```
+
+---
+
+## Security Best Practices
+
+### Backend Security
+- Always validate and sanitize user input
+- Use parameterized queries (Prisma handles this)
+- Implement rate limiting on sensitive endpoints
+- Keep dependencies updated
+- Use HTTPS in production
+- Set secure HTTP headers
+- Implement CSRF protection
+
+### Frontend Security
+- Never store sensitive data in localStorage
+- Sanitize user-generated content
+- Implement CSP headers
+- Validate all inputs client-side
+- Use HTTPS for all API calls
+
+### Environment Variables
+```bash
+# Never commit .env files
+# Use different secrets for dev/prod
+# Rotate secrets regularly
+# Use strong JWT secrets (32+ characters)
+```
+
+---
+
+## Deployment Checklist
+
+### Pre-Deployment
+- [ ] Run all tests
+- [ ] Update dependencies
+- [ ] Check for security vulnerabilities
+- [ ] Review environment variables
+- [ ] Test production build locally
+- [ ] Update documentation
+
+### Backend Deployment
+- [ ] Set production environment variables
+- [ ] Run database migrations
+- [ ] Configure HTTPS
+- [ ] Set up monitoring
+- [ ] Configure logging
+- [ ] Set up backups
+
+### Frontend Deployment
+- [ ] Update API URL to production
+- [ ] Build production bundle
+- [ ] Configure CDN
+- [ ] Set up SSL certificate
+- [ ] Configure caching headers
+- [ ] Test on multiple devices
+
+### Post-Deployment
+- [ ] Verify all features work
+- [ ] Check error logs
+- [ ] Monitor performance
+- [ ] Test critical user flows
+- [ ] Set up alerts
+
+---
+
+## Useful Resources
+
+### Documentation
+- [React Docs](https://react.dev)
+- [TypeScript Docs](https://www.typescriptlang.org/docs)
+- [Prisma Docs](https://www.prisma.io/docs)
+- [Express Docs](https://expressjs.com)
+- [Socket.io Docs](https://socket.io/docs)
+- [Tailwind CSS Docs](https://tailwindcss.com/docs)
+
+### Tools
+- [Prisma Studio](https://www.prisma.io/studio) - Database GUI
+- [Postman](https://www.postman.com) - API testing
+- [pgAdmin](https://www.pgadmin.org) - PostgreSQL management
+- [React DevTools](https://react.dev/learn/react-developer-tools) - React debugging
+
+---
+
+## Support & Contribution
+
+### Getting Help
+1. Check documentation (REQUIREMENTS.md, DESIGN.md, API.md)
+2. Search existing issues
+3. Check troubleshooting section
+4. Create detailed issue with reproduction steps
+
+### Contributing
+1. Fork the repository
+2. Create feature branch
+3. Make changes with tests
+4. Submit pull request
+5. Wait for review
+
+---
+
+## Project Roadmap
+
+### Phase 1 (Current) - MVP
+- ✅ User authentication
+- ✅ Profile management
+- ✅ Skill management
+- ✅ Basic matching
+- ✅ Request system
+- ✅ Chat functionality
+- ✅ Session management
+- ✅ Rating system
+- ✅ Admin dashboard
+
+### Phase 2 - Enhancements
+- [ ] Social login (Google, Facebook)
+- [ ] Advanced search filters
+- [ ] Email notifications
+- [ ] Push notifications
+- [ ] Calendar integration
+- [ ] Video call integration
+- [ ] Mobile responsive improvements
+
+### Phase 3 - Scale
+- [ ] Mobile apps (iOS, Android)
+- [ ] Multi-language support
+- [ ] Advanced analytics
+- [ ] AI-powered recommendations
+- [ ] Group sessions
+- [ ] Skill certification
+- [ ] Premium features
+
+---
+
+## Notes for AI Assistants
+
+When working on this project:
+
+1. **Always check existing code** before adding new features
+2. **Follow the established patterns** in the codebase
+3. **Update documentation** when making changes
+4. **Test changes** before committing
+5. **Use TypeScript types** consistently
+6. **Handle errors gracefully** with try-catch blocks
+7. **Add comments** for complex logic
+8. **Keep security in mind** for all user-facing features
+9. **Optimize database queries** with proper indexing
+10. **Maintain consistency** in code style and naming
+
+### Key Files to Reference
+- `backend/prisma/schema.prisma` - Database schema
+- `backend/src/server.ts` - Server configuration
+- `frontend/src/App.tsx` - Frontend routing
+- `frontend/src/api/client.ts` - API client setup
+- `REQUIREMENTS.md` - Feature requirements
+- `DESIGN.md` - System design
+- `API.md` - API documentation
+
+### Common Patterns
+- All API routes use async/await
+- Authentication uses JWT middleware
+- Frontend uses Zustand for state
+- Database queries use Prisma
+- Real-time uses Socket.io
+- Styling uses Tailwind CSS
+- Forms use controlled components
+
+---
+
+## License
+
+This project is proprietary. All rights reserved.
+
+---
+
+## Contact
+
+For questions or support, please contact the development team.
